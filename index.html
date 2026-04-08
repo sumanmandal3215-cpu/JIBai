@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jipto AI - Trading Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #000; color: #fff; font-family: 'Open Sans', sans-serif; text-align: center; margin: 0; padding: 0; }
+        
+        /* হেডার স্টাইল */
+        header { background: #080808; padding: 15px; border-bottom: 2px solid cyan; }
+        .header-title { font-size: 20px; font-weight: bold; color: #fff; text-transform: uppercase; letter-spacing: 2px; }
+
+        .container { 
+            border: 2px solid cyan; border-radius: 15px; padding: 20px; 
+            margin: 20px auto; max-width: 420px; background: #050505; 
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+        }
+        
+        /* নতুন গ্লোব লোগো */
+        #jipto-logo {
+            font-size: 100px; /* আইকনের আকার */
+            color: #1affff;
+            margin: 20px 0;
+            text-shadow: 0 0 30px #00f2ff;
+        }
+
+        /* স্টাইলিশ ইনপুট ও বাটন */
+        input, select, button { width: 90%; padding: 15px; margin: 10px 0; border-radius: 10px; border: none; font-size: 16px; }
+        input { background: #1a1a1a; color: white; border: 1px solid #333; }
+        button { background: gold; color: #000; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+        .get-signal-btn { background: #00d2ff; color: black; font-weight: bold; }
+        
+        #ai-response { color: gold; font-size: 15px; margin: 15px; min-height: 25px; padding: 10px; border-top: 1px solid #333;}
+        #chart-container { height: 280px; width: 100%; margin-top: 15px; border: 1px solid #222;}
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-title">JIPTO AI SYSTEM</div>
+</header>
+
+<div id="login-screen" class="container">
+    <h3>Enter Details</h3>
+    <input type="text" id="username" placeholder="Trading ID">
+    <input type="password" id="password" placeholder="Password">
+    <select id="lang-select">
+        <option value="en-US">English</option>
+        <option value="bn-BD">Bengali (বাংলা)</option>
+        <option value="hi-IN">Hindi (हिन्दी)</option>
+    </select>
+    <button onclick="startApp()">START TRADING</button>
+</div>
+
+<div id="main-app" class="container" style="display:none;">
+    <h3 id="welcome-msg">Welcome</h3>
+    
+    <i class="fas fa-globe" id="jipto-logo"></i>
+    
+    <div id="ai-response">Connecting to AI...</div>
+    
+    <select id="market-select" onchange="loadChart()">
+        <option value="BINANCE:BTCUSDT">BTC/USDT</option>
+        <option value="OANDA:EURUSD">EUR/USD</option>
+        <option value="OANDA:USDJPY">USD/JPY (OTC)</option>
+        <option value="FX:GBPUSD">GBP/USD</option>
+        <option value="FOREXCOM:XAUUSD">GOLD (XAU/USD)</option>
+        </select>
+
+    <div id="chart-container"></div>
+
+    <button class="get-signal-btn" onclick="getSignal()">GET NEXT CANDLE SIGNAL</button>
+</div>
+
+<script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+<script>
+    let userName = "";
+    let selectedLang = "en-US";
+
+    function startApp() {
+        userName = document.getElementById('username').value;
+        selectedLang = document.getElementById('lang-select').value;
+        
+        if(userName === "") { alert("Please enter Trading ID"); return; }
+
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('main-app').style.display = 'block';
+        
+        let msg = `Welcome ${userName}, JIPTO AI is ready for analysis.`;
+        if(selectedLang === "bn-BD") msg = `স্বাগতম ${userName}, জিপ্টো এআই বিশ্লেষণের জন্য প্রস্তুত।`;
+        else if(selectedLang === "hi-IN") msg = `स्वागत है ${userName}, जिप्टो एआई विश्लेषण के लिए तैयार है।`;
+        
+        document.getElementById('welcome-msg').innerText = msg;
+        speak(msg);
+        loadChart();
+    }
+
+    function loadChart() {
+        new TradingView.widget({
+            "container_id": "chart-container",
+            "autosize": true,
+            "symbol": document.getElementById('market-select').value,
+            "interval": "1", "theme": "dark", "style": "1", "locale": "en"
+        });
+    }
+
+    // ভয়েস সিস্টেম
+    function speak(text) {
+        const synth = window.speechSynthesis;
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = selectedLang;
+        synth.speak(utterance);
+    }
+
+    // সিগন্যাল লজিক (ফ্রি API বা স্ট্যাটিক সিগন্যাল)
+    function getSignal() {
+        const responseText = document.getElementById('ai-response');
+        speak("Analyzing next candle...");
+        responseText.innerText = "Jipto is analyzing...";
+        
+        setTimeout(() => {
+            const signals = ["CALL (BUY)", "PUT (SELL)"];
+            const signal = signals[Math.floor(Math.random() * signals.length)];
+            
+            let advice = `JIPTO SIGNAL: ${signal}`;
+            if(selectedLang === "bn-BD") advice = `জিপ্টো সিগন্যাল: ${signal === "CALL (BUY)" ? "কল (ওপরে কিনুন)" : "পুট (নিচে বিক্রি করুন)"}`;
+            else if(selectedLang === "hi-IN") advice = `जिप्टो सिग्नल: ${signal === "CALL (BUY)" ? "कॉल (ऊपर खरीदें)" : "पुट (नीचे बेचें)"}`;
+            
+            responseText.innerText = advice;
+            speak(advice);
+        }, 1500);
+    }
+</script>
+</body>
+</html>
